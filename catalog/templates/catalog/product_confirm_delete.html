@@ -1,0 +1,18 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}Удаление товара — Skystore{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-body">
+            <h4>Вы действительно хотите удалить продукт «{{ object.name }}»?</h4>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Подтвердить удаление</button>
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

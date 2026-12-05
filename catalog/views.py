@@ -1,7 +1,9 @@
 from django.shortcuts import render
 from django.views import View
-from django.views.generic import DetailView, ListView
-from .models import Product
+from django.urls import reverse_lazy
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from catalog.models import Product
+from catalog.forms import ProductForm
 
 
 class HomeListView(ListView):
@@ -28,3 +30,27 @@ class ProductDetailView(DetailView):
     model = Product
     template_name = 'catalog/product_detail.html'
     context_object_name = 'product'
+
+class ProductListView(ListView):
+    model = Product
+    template_name = 'catalog/product_list.html' # или ваш текущий шаблон главной страницы
+    context_object_name = 'products'
+
+class ProductCreateView(CreateView):
+    model = Product
+    form_class = ProductForm
+    template_name = 'catalog/product_form.html'
+    success_url = reverse_lazy('catalog:product_list')
+
+
+class ProductUpdateView(UpdateView):
+    model = Product
+    form_class = ProductForm
+    template_name = 'catalog/product_form.html'
+    success_url = reverse_lazy('catalog:product_list')
+
+
+class ProductDeleteView(DeleteView):
+    model = Product
+    template_name = 'catalog/product_confirm_delete.html'
+    success_url = reverse_lazy('catalog:product_list')
