@@ -3,32 +3,63 @@
 {% block title %}{{ product.name }} — Skystore{% endblock %}
 
 {% block content %}
-<div class="card shadow-sm mb-4">
-    <div class="row g-0">
-        {% if product.image %}
-        <div class="col-md-5 d-flex align-items-center justify-content-center p-3">
-            <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+            {% endif %}
         </div>
-        {% endif %}
-        <div class="{% if product.image %}col-md-7{% else %}col-12{% endif %}">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start">
-                    <h1 class="card-title h3">{{ product.name }}</h1>
-                    <span class="badge bg-secondary">{{ product.category }}</span>
-                </div>
-                <h2 class="text-primary my-3">{{ product.price }} руб.</h2>
-                <p class="card-text">{{ product.description }}</p>
+        <div class="col-md-6">
+            <h1>{{ product.name }}</h1>
+            <p class="text-muted">{{ product.category }}</p>
 
-                <hr>
-                <p class="text-muted small mb-1">Дата создания: {{ product.created_at|date:"d.m.Y H:i" }}</p>
-                <p class="text-muted small mb-4">Последнее обновление: {{ product.updated_at|date:"d.m.Y H:i" }}</p>
+            <!-- Статус публикации (полезно видеть владельцу и модератору) -->
+            {% if product.is_published %}
+                <span class="badge bg-success mb-2">Опубликован</span>
+            {% else %}
+                <span class="badge bg-secondary mb-2">Не опубликован</span>
+            {% endif %}
 
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-primary">Купить</button>
-                    <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-warning">Редактировать</a>
-                    <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">Удалить</a>
-                    <a href="{% url 'catalog:home' %}" class="btn btn-outline-secondary">Назад в каталог</a>
-                </div>
+            <h2>{{ product.price }} руб.</h2>
+            <p>{{ product.description }}</p>
+
+            <p class="small text-muted">
+                Дата создания: {{ product.created_at|date:"d.m.Y H:i" }}<br>
+                Последнее обновление: {{ product.updated_at|date:"d.m.Y H:i" }}<br>
+                Владелец: {{ product.owner|default:"Не указан" }}
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a href="#" class="btn btn-primary">Купить</a>
+
+                <!-- Кнопка редактирования: видна только владельцу или модератору -->
+                {% if user == product.owner or perms.catalog.can_unpublish_product %}
+                    <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-warning">
+                        Редактировать
+                    </a>
+                {% endif %}
+
+                <!-- Кнопка удаления: видна только владельцу или модератору -->
+                {% if user == product.owner or perms.catalog.delete_product %}
+                    <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">
+                        Удалить
+                    </a>
+                {% endif %}
+
+                <!-- Кнопка отмены публикации: видна только модератору, если товар опубликован -->
+                {% if perms.catalog.can_unpublish_product and product.is_published %}
+                    <form action="{% url 'catalog:unpublish_product' product.pk %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger">
+                            Отменить публикацию
+                        </button>
+                    </form>
+                {% endif %}
+
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">
+                    Назад в каталог
+                </a>
             </div>
         </div>
     </div>
