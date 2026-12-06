@@ -7,7 +7,7 @@ from catalog.views import (
     ProductUpdateView,
     ProductDeleteView,
     ProductListView)
-from django.urls import path
+from django.urls import path, include
 
 app_name = CatalogConfig.name
 

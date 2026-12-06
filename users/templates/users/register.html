@@ -1,0 +1,23 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}Регистрация — Skystore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card mb-4 box-shadow">
+            <div class="card-header">
+                <h4 class="my-0 font-weight-normal">Регистрация</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-lg btn-block btn-outline-primary">Зарегистрироваться</button>
+                    <a href="{% url 'users:login' %}" class="btn btn-link">Уже есть аккаунт? Войти</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
