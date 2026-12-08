@@ -144,9 +144,6 @@ MAILERS = {
     },
 }
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-
 # Для тестирования в консоли:
 DEFAULT_FROM_EMAIL = 'noreply@shop.ru'
 
